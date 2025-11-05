@@ -562,10 +562,7 @@ def is_valid(edtf_candidate):
         or isLevel1(edtf_candidate)
         or isLevel2(edtf_candidate)
     ):
-        if '/' in edtf_candidate:
-            return is_valid_interval(edtf_candidate)
-        else:
-            return True
+        pass
     else:
         return False
 
