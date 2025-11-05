@@ -367,7 +367,7 @@ def replace_u(matchobj):
         pieces[6] = '-' + replace_u_end_month(pieces[6])
     # Replace "u"s in start day.
     if 'u' in pieces[3]:
-        pieces[3] = '-' + replace_u_start_day(pieces[3])
+        pieces[3] = replace_u_start_day(pieces[3]) + '-'
     # Replace "u"s in end day.
     if 'u' in pieces[7]:
         pieces[7] = '-' + replace_u_end_day(pieces[7], year=pieces[5],
