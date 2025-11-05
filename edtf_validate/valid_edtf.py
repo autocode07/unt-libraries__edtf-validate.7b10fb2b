@@ -571,11 +571,19 @@ def is_valid(edtf_candidate):
 
 
 def main():
-    # setup the argument parser to accept the edtf candidate identifier
-    parser = argparse.ArgumentParser(description='edtf compliance.')
-    parser.add_argument('edtf', type=str, help='edtf candidate')
+    """TODO: Implement this function"""
+    parser = argparse.ArgumentParser(
+        description='Validate Extended Date Time Format (EDTF) strings'
+    )
+    parser.add_argument(
+        'date_string',
+        help='Date/time string to validate against EDTF levels 0, 1, and 2'
+    )
+    
     args = parser.parse_args()
-    print(args.edtf + '\t' + str(is_valid(args.edtf)))
+    
+    result = is_valid(args.date_string)
+    print('true' if result else 'false')
 
 
 if __name__ == '__main__':
