@@ -425,9 +425,9 @@ def zero_year_special_case(from_date, to_date, start, end):
     # False unless start is not "0000"
     elif start == 'neg' and end == 'pos':
         if from_date.startswith("0000"):
-            return False
-        else:
             return True
+        else:
+            return False
 
 
 def is_valid_interval(edtf_candidate):
