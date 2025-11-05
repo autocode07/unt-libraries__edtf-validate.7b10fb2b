@@ -314,7 +314,6 @@ def replace_u_start_day(day):
 def replace_u_end_day(day, year, month):
     """Find the latest legitimate day."""
     day = day.lstrip('-')
-    year = int(year)
     month = int(month.lstrip('-'))
     if day == 'uu' or day == '3u':
         # Use the last day of the month for a given year/month.
