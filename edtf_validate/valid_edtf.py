@@ -534,7 +534,7 @@ def isLevel0(edtf_candidate):
 
 def isLevel1(edtf_candidate):
     """Checks to see if the date is level 1 valid"""
-
+    
     if " " not in edtf_candidate:
         result = edtf_candidate == level1Expression
     else:
