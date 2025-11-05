@@ -314,37 +314,78 @@ def replace_u_start_day(day):
 def replace_u_end_day(day, year, month):
     """Find the latest legitimate day."""
     day = day.lstrip('-')
-    year = int(year)
-    month = int(month.lstrip('-'))
-    if day == 'uu' or day == '3u':
-        # Use the last day of the month for a given year/month.
-        return str(calendar.monthrange(year, month)[1])
-    if day == '0u' or day == '1u':
-        return day.replace('u', '9')
-    if day == '2u' or day == 'u9':
-        if month != '02' or calendar.isleap(year):
-            return '29'
-        elif day == '2u':
-            # It is Feburary and not a leap year.
-            return '28'
-        else:
-            # It is February, not a leap year, day ends in 9.
-            return '19'
-    # 'u2' 'u3' 'u4' 'u5' 'u6' 'u7' 'u8'
-    if 1 < int(day[1]) < 9:
-        return day.replace('u', '2')
-    # 'u0' 'u1'
-    if day == 'u1':
-        if calendar.monthrange(year, month)[1] == 31:
-            # See if the month has a 31st.
-            return '31'
-        else:
-            return '21'
+    
+    # Handle special cases first
+    if day == 'uu':
+        # Get the last day of the month
+        year_int = int(year) if year != 'uu' else 2000  # Use 2000 as default leap year
+        month_str = month.lstrip('-') if month.startswith('-') else month
+        if month_str == 'uu':
+            return '31'  # December has 31 days
+        month_int = int(month_str)
+        last_day = calendar.monthrange(year_int, month_int)[1]
+        return f"{last_day:02d}"
+    
+    if day == '0u':
+        return '09'
+    
     if day == 'u0':
-        if calendar.monthrange(year, month)[1] >= 30:
-            return '30'
-    else:
-        return '20'
+        return '30'
+    
+    # For patterns like 'u1', 'u2', etc.
+    if day.startswith('u'):
+        second_digit = day[1]
+        if second_digit in ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9']:
+            # Try '3' first (for 30-39), then '2' (for 20-29), then '1' (for 10-19)
+            for first_digit in ['3', '2', '1']:
+                candidate = first_digit + second_digit
+                candidate_int = int(candidate)
+                if candidate_int <= 31:  # Basic validity check
+                    # Check if this day is valid for the given month/year
+                    try:
+                        year_int = int(year) if year != 'uu' else 2000
+                        month_str = month.lstrip('-') if month.startswith('-') else month
+                        if month_str == 'uu':
+                            month_int = 12  # Use December as it has 31 days
+                        else:
+                            month_int = int(month_str)
+                        last_day = calendar.monthrange(year_int, month_int)[1]
+                        if candidate_int <= last_day:
+                            return candidate
+                    except (ValueError, TypeError):
+                        if candidate_int <= 31:
+                            return candidate
+            # Fallback to replacing with '0'
+            return day.replace('u', '0')
+    
+    # For patterns like '1u', '2u', '3u'
+    if day.endswith('u'):
+        first_digit = day[0]
+        if first_digit in ['0', '1', '2', '3']:
+            # Try the highest possible second digit
+            for second_digit in ['9', '8', '7', '6', '5', '4', '3', '2', '1', '0']:
+                candidate = first_digit + second_digit
+                candidate_int = int(candidate)
+                if candidate_int <= 31:  # Basic validity check
+                    # Check if this day is valid for the given month/year
+                    try:
+                        year_int = int(year) if year != 'uu' else 2000
+                        month_str = month.lstrip('-') if month.startswith('-') else month
+                        if month_str == 'uu':
+                            month_int = 12  # Use December as it has 31 days
+                        else:
+                            month_int = int(month_str)
+                        last_day = calendar.monthrange(year_int, month_int)[1]
+                        if candidate_int <= last_day and candidate_int > 0:
+                            return candidate
+                    except (ValueError, TypeError):
+                        if candidate_int <= 31 and candidate_int > 0:
+                            return candidate
+            # Fallback
+            return day.replace('u', '9')
+    
+    # Default case: replace 'u' with '9'
+    return day.replace('u', '9')
 
 
 def replace_u(matchobj):
