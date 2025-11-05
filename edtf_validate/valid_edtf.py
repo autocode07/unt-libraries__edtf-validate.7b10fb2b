@@ -288,16 +288,19 @@ def replace_u_start_month(month):
 def replace_u_end_month(month):
     """Find the latest legitimate month."""
     month = month.lstrip('-')
-    if month == 'uu' or month == '1u':
+    if month == 'uu':
+        return '12'
+    if month == '0u':
+        return '09'
+    if month == '1u':
         return '12'
     if month == 'u0':
         return '10'
-    if month == '0u':
-        return '09'
-    if month[1] in ['1', '2']:
-        # 'u1' or 'u2'
-        return month.replace('u', '1')
-    # Otherwise it should match r'u[3-9]'.
+    if month == 'u1':
+        return '11'
+    if month == 'u2':
+        return '12'
+    # For u3-u9, only 03-09 are valid months, so return the month as-is with u replaced by 0
     return month.replace('u', '0')
 
 
