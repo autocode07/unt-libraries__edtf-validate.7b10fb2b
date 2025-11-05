@@ -325,11 +325,11 @@ def replace_u_end_day(day, year, month):
         if month != '02' or calendar.isleap(year):
             return '29'
         elif day == '2u':
-            # It is Feburary and not a leap year.
-            return '28'
-        else:
             # It is February, not a leap year, day ends in 9.
             return '19'
+        else:
+            # It is Feburary and not a leap year.
+            return '28'
     # 'u2' 'u3' 'u4' 'u5' 'u6' 'u7' 'u8'
     if 1 < int(day[1]) < 9:
         return day.replace('u', '2')
