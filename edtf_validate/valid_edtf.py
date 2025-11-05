@@ -353,26 +353,63 @@ def replace_u(matchobj):
     pieces - [pos/neg, start_year, start_month, start_day,
               pos/neg, end_year, end_month, end_day]
     """
-    pieces = list(matchobj.groups(''))
-    # Replace "u"s in start and end years.
-    if 'u' in pieces[1]:
-        pieces[1] = pieces[1].replace('u', '0')
-    if 'u' in pieces[5]:
-        pieces[5] = pieces[5].replace('u', '9')
-    # Replace "u"s in start month.
-    if 'u' in pieces[2]:
-        pieces[2] = '-' + replace_u_start_month(pieces[2])
-    # Replace "u"s in end month.
-    if 'u' in pieces[6]:
-        pieces[6] = '-' + replace_u_end_month(pieces[6])
-    # Replace "u"s in start day.
-    if 'u' in pieces[3]:
-        pieces[3] = '-' + replace_u_start_day(pieces[3])
-    # Replace "u"s in end day.
-    if 'u' in pieces[7]:
-        pieces[7] = '-' + replace_u_end_day(pieces[7], year=pieces[5],
-                                            month=pieces[6])
-    return ''.join((''.join(pieces[:4]), '/', ''.join(pieces[4:])))
+    # Extract all groups from the match
+    groups = matchobj.groups()
+    start_sign, start_year, start_month, start_day, end_sign, end_year, end_month, end_day = groups
+    
+    # Process start date
+    # Replace 'u' in start year with earliest values (0)
+    if start_year:
+        start_year_clean = start_year.replace('u', '0')
+    
+    # Replace 'u' in start month with earliest month
+    if start_month:
+        start_month_clean = replace_u_start_month(start_month)
+    else:
+        start_month_clean = None
+    
+    # Replace 'u' in start day with earliest day
+    if start_day:
+        start_day_clean = replace_u_start_day(start_day)
+    else:
+        start_day_clean = None
+    
+    # Process end date
+    # Replace 'u' in end year with latest values (9)
+    if end_year:
+        end_year_clean = end_year.replace('u', '9')
+    
+    # Replace 'u' in end month with latest month
+    if end_month:
+        end_month_clean = replace_u_end_month(end_month)
+    else:
+        end_month_clean = None
+    
+    # Replace 'u' in end day with latest day
+    if end_day:
+        # Need year and month for end day calculation
+        year_for_day = int((end_sign or '') + end_year_clean)
+        month_for_day = end_month_clean if end_month_clean else '01'
+        end_day_clean = replace_u_end_day(end_day, year_for_day, month_for_day)
+    else:
+        end_day_clean = None
+    
+    # Reconstruct the start date string
+    start_date = (start_sign or '') + start_year_clean
+    if start_month_clean:
+        start_date += '-' + start_month_clean
+    if start_day_clean:
+        start_date += '-' + start_day_clean
+    
+    # Reconstruct the end date string
+    end_date = (end_sign or '') + end_year_clean
+    if end_month_clean:
+        end_date += '-' + end_month_clean
+    if end_day_clean:
+        end_date += '-' + end_day_clean
+    
+    # Return the complete interval
+    return start_date + '/' + end_date
 
 
 def zero_year_special_case(from_date, to_date, start, end):
