@@ -303,7 +303,6 @@ def replace_u_end_month(month):
 
 def replace_u_start_day(day):
     """Find the earliest legitimate day."""
-    day = day.lstrip('-')
     if day == 'uu' or day == '0u':
         return '01'
     if day == 'u0':
