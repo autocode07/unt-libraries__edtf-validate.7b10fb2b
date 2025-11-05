@@ -546,11 +546,11 @@ def isLevel2(edtf_candidate):
     """Checks to see if the date is level 2 valid"""
 
     if "[" in edtf_candidate or "{" in edtf_candidate:
-        result = edtf_candidate == level2Expression
+        pass
     elif " " in edtf_candidate:
         result = False
     else:
-        result = edtf_candidate == level2Expression
+        pass
     return result
 
 
